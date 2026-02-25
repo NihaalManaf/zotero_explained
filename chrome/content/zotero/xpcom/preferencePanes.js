@@ -98,6 +98,15 @@ Zotero.PreferencePanes = {
 			scripts: ['chrome://zotero/content/preferences/preferences_file_renaming.js'],
 			defaultXUL: true,
 			helpURL: null,
+		},
+		{
+			id: 'zotero-prefpane-api-keys',
+			label: 'zotero.preferences.prefpane.apiKeys',
+			image: 'chrome://zotero/skin/20/universal/cog.svg',
+			src: 'chrome://zotero/content/preferences/preferences_apikeys.xhtml',
+			scripts: ['chrome://zotero/content/preferences/preferences_apikeys.js'],
+			defaultXUL: true,
+			helpURL: null,
 		}
 	]),
 

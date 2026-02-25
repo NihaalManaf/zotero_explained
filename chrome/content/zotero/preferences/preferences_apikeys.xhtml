@@ -1,0 +1,70 @@
+<!--
+	API Keys preference pane for Zotero Screenshot Explainer.
+	Allows the user to set their Anthropic API key and choose a Claude model.
+-->
+<vbox id="zotero-prefpane-api-keys"
+	onload="Zotero_Preferences.APIKeys.init()"
+	onunload="Zotero_Preferences.APIKeys.uninit()"
+>
+	<vbox class="main-section">
+		<groupbox>
+			<label><html:h2 data-l10n-id="preferences-api-keys-title">API Keys</html:h2></label>
+			<description data-l10n-id="preferences-api-keys-intro">Set your Anthropic API key for the Screenshot Explainer (Claude).</description>
+
+			<html:div style="margin-top: 12px;">
+
+				<!-- Anthropic API Key -->
+				<html:div style="margin-bottom: 16px;">
+					<html:label for="pref-anthropic-api-key" style="display: block; font-weight: 600; margin-bottom: 6px;"
+						data-l10n-id="preferences-api-keys-anthropic-key-label">Anthropic API Key</html:label>
+					<html:div style="display: flex; gap: 8px; align-items: center;">
+						<html:input
+							type="password"
+							id="pref-anthropic-api-key"
+							autocomplete="off"
+							spellcheck="false"
+							placeholder="sk-ant-..."
+							style="flex: 1; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--material-border, #ccc); font-size: 13px; font-family: monospace;"
+						/>
+						<button id="pref-anthropic-api-key-save"
+							label="Save"
+							oncommand="Zotero_Preferences.APIKeys.saveKey()"
+							data-l10n-id="preferences-api-keys-save-button"/>
+						<button id="pref-anthropic-verify-btn"
+							label="Verify key"
+							oncommand="Zotero_Preferences.APIKeys.verifyKey()"
+							data-l10n-id="preferences-api-keys-verify-button"/>
+					</html:div>
+					<html:p style="margin: 6px 0 0; font-size: 12px; opacity: 0.65;"
+						data-l10n-id="preferences-api-keys-anthropic-key-hint">Stored locally. Get a key at console.anthropic.com.</html:p>
+				</html:div>
+
+				<!-- Model selection -->
+				<html:div style="margin-bottom: 16px;">
+					<html:label for="pref-anthropic-model" style="display: block; font-weight: 600; margin-bottom: 6px;"
+						data-l10n-id="preferences-api-keys-model-label">Claude model</html:label>
+					<menulist id="pref-anthropic-model" native="true"
+						oncommand="Zotero_Preferences.APIKeys.saveModel()">
+						<menupopup>
+							<menuitem value="claude-sonnet-4-6" label="Claude Sonnet 4.6"/>
+							<menuitem value="claude-sonnet-4-20250514" label="Claude Sonnet 4"/>
+							<menuitem value="claude-3-5-sonnet-20241022" label="Claude 3.5 Sonnet"/>
+							<menuitem value="claude-3-5-haiku-20241022" label="Claude 3.5 Haiku"/>
+							<menuitem value="claude-3-opus-20240229" label="Claude 3 Opus"/>
+						</menupopup>
+					</menulist>
+				</html:div>
+
+			</html:div>
+		</groupbox>
+
+		<!-- Status feedback -->
+		<html:div id="pref-api-keys-status" style="
+			margin-top: 4px;
+			padding: 6px 10px;
+			border-radius: 6px;
+			font-size: 12px;
+			display: none;
+		"/>
+	</vbox>
+</vbox>

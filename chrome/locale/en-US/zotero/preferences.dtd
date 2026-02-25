@@ -161,6 +161,7 @@
 <!ENTITY zotero.preferences.proxies.a_variable				"&#37;a - Any string">
 
 <!ENTITY zotero.preferences.prefpane.advanced				"Advanced">
+<!ENTITY zotero.preferences.prefpane.apiKeys				"API Keys">
 <!ENTITY zotero.preferences.advanced.filesAndFolders		"Files and Folders">
 <!ENTITY zotero.preferences.advanced.keys					"Shortcuts">
 

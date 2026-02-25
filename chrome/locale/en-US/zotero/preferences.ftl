@@ -129,3 +129,21 @@ preferences-sync-reset-restore-to-server-checkbox-label = { $remoteItemsDeletedC
     }
 preferences-sync-reset-restore-to-server-confirmation-text = delete online library
 preferences-sync-reset-restore-to-server-yes = Replace Data in Online Library
+# Screenshot Explainer -- API Keys pane (Anthropic Claude)
+preferences-api-keys-title = API Keys
+preferences-api-keys-intro = Configure your Anthropic API key for the Screenshot Explainer (Claude vision).
+
+preferences-api-keys-anthropic-key-label = Anthropic API Key
+preferences-api-keys-anthropic-key-hint = Your key is stored locally. Get a key at console.anthropic.com.
+
+preferences-api-keys-model-label = Claude model
+preferences-api-keys-prompt-label = Custom Explanation Prompt (optional)
+preferences-api-keys-prompt-placeholder = Leave blank to use the default prompt.
+preferences-api-keys-prompt-hint = When set, this prompt is sent to Claude with the screenshot instead of the default.
+
+preferences-api-keys-save-button =
+    .label = Save
+preferences-api-keys-verify-button =
+    .label = Verify key
+preferences-api-keys-reset-prompt-button =
+    .label = Reset to Default
