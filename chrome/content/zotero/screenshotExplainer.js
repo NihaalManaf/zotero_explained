@@ -409,10 +409,8 @@ var Zotero_Screenshot_Explainer = {
 			}
 		});
 
-		panel.appendText = (text) => {
-			let textNode = doc.createTextNode(text);
-			content.insertBefore(textNode, cursor);
-			content.scrollTop = content.scrollHeight;
+		panel.renderStream = (rawText) => {
+			this._renderStreamingMarkdownAndMath(content, cursor, rawText);
 		};
 
 		panel.setDone = (fullText) => {
@@ -450,6 +448,14 @@ var Zotero_Screenshot_Explainer = {
 		container.innerHTML = html;
 		container.style.whiteSpace = 'normal';
 		this._renderMathInElement(container);
+		container.scrollTop = container.scrollHeight;
+	},
+
+	_renderStreamingMarkdownAndMath(container, cursor, rawText) {
+		this._renderMarkdownAndMath(container, rawText || '');
+		if (cursor) {
+			container.appendChild(cursor);
+		}
 		container.scrollTop = container.scrollHeight;
 	},
 
@@ -672,11 +678,37 @@ var Zotero_Screenshot_Explainer = {
 		let reader = response.body.getReader();
 		let decoder = new TextDecoder('utf-8');
 		let buffer = '';
+		let renderDelay = 120;
+		let lastRenderAt = 0;
+		let renderTimer = null;
+		let scheduleRender = () => {
+			let now = Date.now();
+			let elapsed = now - lastRenderAt;
+			if (elapsed >= renderDelay) {
+				lastRenderAt = now;
+				panel.renderStream(fullText);
+				return;
+			}
+			if (renderTimer) return;
+			renderTimer = setTimeout(() => {
+				renderTimer = null;
+				lastRenderAt = Date.now();
+				panel.renderStream(fullText);
+			}, renderDelay - elapsed);
+		};
+		let flushRender = () => {
+			if (renderTimer) {
+				clearTimeout(renderTimer);
+				renderTimer = null;
+			}
+			panel.renderStream(fullText);
+		};
 
 		try {
 			while (true) {
 				let { done, value } = await reader.read();
 				if (done) {
+					flushRender();
 					panel._messages = [userMsg, { role: 'assistant', content: fullText }];
 					panel._firstImageBase64 = base64Data;
 					panel.setDone(fullText);
@@ -692,6 +724,7 @@ var Zotero_Screenshot_Explainer = {
 					if (!line.startsWith('data: ')) continue;
 					let data = line.slice(6);
 					if (data === '[DONE]') {
+						flushRender();
 						panel._messages = [userMsg, { role: 'assistant', content: fullText }];
 						panel._firstImageBase64 = base64Data;
 						panel.setDone(fullText);
@@ -701,7 +734,7 @@ var Zotero_Screenshot_Explainer = {
 						let parsed = JSON.parse(data);
 						if (parsed.type === 'content_block_delta' && parsed.delta?.text) {
 							fullText += parsed.delta.text;
-							panel.appendText(parsed.delta.text);
+							scheduleRender();
 						}
 					}
 					catch (e) {}
@@ -709,6 +742,9 @@ var Zotero_Screenshot_Explainer = {
 			}
 		}
 		catch (err) {
+			if (renderTimer) {
+				clearTimeout(renderTimer);
+			}
 			Zotero.logError('Screenshot Explainer: stream read error -- ' + err);
 			panel.setError('Stream error: ' + err.message);
 		}
@@ -740,7 +776,10 @@ var Zotero_Screenshot_Explainer = {
 			cursor.style.cssText = 'display:inline-block; animation: zotero-cursor-blink 0.9s step-end infinite; color:#7c8cf8; margin-left:1px;';
 			panel._cursorEl = cursor;
 		}
-		content.appendChild(cursor);
+		let assistantWrap = content.ownerDocument.createElementNS('http://www.w3.org/1999/xhtml', 'div');
+		assistantWrap.className = 'zotero-explain-assistant-block';
+		content.appendChild(assistantWrap);
+		assistantWrap.appendChild(cursor);
 		content.scrollTop = content.scrollHeight;
 
 		let apiKey = '';
@@ -801,32 +840,46 @@ var Zotero_Screenshot_Explainer = {
 		let reader = response.body.getReader();
 		let decoder = new TextDecoder('utf-8');
 		let buffer = '';
+		let renderDelay = 120;
+		let lastRenderAt = 0;
+		let renderTimer = null;
+		let scheduleRender = () => {
+			let now = Date.now();
+			let elapsed = now - lastRenderAt;
+			if (elapsed >= renderDelay) {
+				lastRenderAt = now;
+				this._renderStreamingMarkdownAndMath(assistantWrap, cursor, fullText);
+				return;
+			}
+			if (renderTimer) return;
+			renderTimer = setTimeout(() => {
+				renderTimer = null;
+				lastRenderAt = Date.now();
+				this._renderStreamingMarkdownAndMath(assistantWrap, cursor, fullText);
+			}, renderDelay - elapsed);
+		};
+		let finalizeStream = () => {
+			if (renderTimer) {
+				clearTimeout(renderTimer);
+				renderTimer = null;
+			}
+			cursor.remove();
+			this._renderMarkdownAndMath(assistantWrap, fullText);
+			panel._messages.push({ role: 'assistant', content: fullText });
+			if (statusBadge) {
+				statusBadge.textContent = 'Done';
+				statusBadge.style.color = '#5acea7';
+			}
+			panel._sendBtn.disabled = false;
+			panel._inputEl.disabled = false;
+			content.scrollTop = content.scrollHeight;
+		};
 
 		try {
-			panel.appendText = (text) => {
-				let textNode = content.ownerDocument.createTextNode(text);
-				content.insertBefore(textNode, cursor);
-				content.scrollTop = content.scrollHeight;
-			};
 			while (true) {
 				let { done, value } = await reader.read();
 				if (done) {
-					cursor.remove();
-					while (content.lastChild !== userBubble) {
-						content.removeChild(content.lastChild);
-					}
-					let wrap = content.ownerDocument.createElementNS('http://www.w3.org/1999/xhtml', 'div');
-					wrap.className = 'zotero-explain-assistant-block';
-					this._renderMarkdownAndMath(wrap, fullText);
-					content.appendChild(wrap);
-					panel._messages.push({ role: 'assistant', content: fullText });
-					if (statusBadge) {
-						statusBadge.textContent = 'Done';
-						statusBadge.style.color = '#5acea7';
-					}
-					panel._sendBtn.disabled = false;
-					panel._inputEl.disabled = false;
-					content.scrollTop = content.scrollHeight;
+					finalizeStream();
 					break;
 				}
 				buffer += decoder.decode(value, { stream: true });
@@ -837,26 +890,14 @@ var Zotero_Screenshot_Explainer = {
 					if (!line.startsWith('data: ')) continue;
 					let data = line.slice(6);
 					if (data === '[DONE]') {
-						cursor.remove();
-						while (content.lastChild !== userBubble) {
-							content.removeChild(content.lastChild);
-						}
-						let wrap = content.ownerDocument.createElementNS('http://www.w3.org/1999/xhtml', 'div');
-						wrap.className = 'zotero-explain-assistant-block';
-						this._renderMarkdownAndMath(wrap, fullText);
-						content.appendChild(wrap);
-						panel._messages.push({ role: 'assistant', content: fullText });
-						if (statusBadge) { statusBadge.textContent = 'Done'; statusBadge.style.color = '#5acea7'; }
-						panel._sendBtn.disabled = false;
-						panel._inputEl.disabled = false;
-						content.scrollTop = content.scrollHeight;
+						finalizeStream();
 						return;
 					}
 					try {
 						let parsed = JSON.parse(data);
 						if (parsed.type === 'content_block_delta' && parsed.delta?.text) {
 							fullText += parsed.delta.text;
-							panel.appendText(parsed.delta.text);
+							scheduleRender();
 						}
 					}
 					catch (e) {}
@@ -864,6 +905,9 @@ var Zotero_Screenshot_Explainer = {
 			}
 		}
 		catch (err) {
+			if (renderTimer) {
+				clearTimeout(renderTimer);
+			}
 			Zotero.logError('Screenshot Explainer: follow-up stream error -- ' + err);
 			cursor.remove();
 			panel.setError('Stream error: ' + err.message);
