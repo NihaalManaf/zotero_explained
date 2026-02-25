@@ -16,12 +16,78 @@
 	}
 }
 
-/* Explanation panel: Markdown + math */
-#zotero-explanation-content .zotero-explain-h1 { font-size: 1.25em; font-weight: 700; margin: 0.75em 0 0.35em; color: #e8eaf6; }
-#zotero-explanation-content .zotero-explain-h2 { font-size: 1.1em; font-weight: 700; margin: 0.6em 0 0.3em; color: #e8eaf6; }
-#zotero-explanation-content .zotero-explain-h3 { font-size: 1em; font-weight: 600; margin: 0.5em 0 0.25em; color: #dde1f0; }
-#zotero-explanation-content .zotero-explain-p { margin: 0.35em 0; line-height: 1.6; color: #cdd3f0; }
-#zotero-explanation-content .zotero-explain-ul { margin: 0.35em 0; padding-left: 1.4em; color: #cdd3f0; }
-#zotero-explanation-content .zotero-explain-math-err { color: #ff8a80; font-family: monospace; font-size: 0.9em; }
-#zotero-explanation-content .katex { font-size: 1.05em; color: #e8eaf6; }
-#zotero-explanation-content .katex-display { margin: 0.5em 0; overflow-x: auto; }
+/* -------------------------------------------------------------------------
+   Explanation panel: content area base
+   ------------------------------------------------------------------------- */
+#zotero-explanation-content {
+	font-size: 14px;
+	line-height: 1.6;
+	word-break: break-word;
+	color: #cdd3f0;
+}
+
+#zotero-explanation-content > *:first-child {
+	margin-top: 0;
+}
+
+/* Headings */
+#zotero-explanation-content .zotero-explain-h1 {
+	font-size: 1.35em;
+	font-weight: 700;
+	margin: 1em 0 0.4em;
+	color: #e8eaf6;
+	line-height: 1.3;
+}
+
+#zotero-explanation-content .zotero-explain-h2 {
+	font-size: 1.15em;
+	font-weight: 700;
+	margin: 0.85em 0 0.35em;
+	color: #e8eaf6;
+	line-height: 1.35;
+}
+
+#zotero-explanation-content .zotero-explain-h3 {
+	font-size: 1.05em;
+	font-weight: 600;
+	margin: 0.65em 0 0.3em;
+	color: #dde1f0;
+	line-height: 1.4;
+}
+
+/* Paragraphs */
+#zotero-explanation-content .zotero-explain-p {
+	margin: 0.5em 0;
+	line-height: 1.65;
+	color: #cdd3f0;
+}
+
+/* Lists */
+#zotero-explanation-content .zotero-explain-ul {
+	margin: 0.5em 0;
+	padding-left: 1.5em;
+	color: #cdd3f0;
+	line-height: 1.6;
+}
+
+#zotero-explanation-content .zotero-explain-ul li {
+	margin: 0.25em 0;
+}
+
+/* Math */
+#zotero-explanation-content .zotero-explain-math-err {
+	color: #ff8a80;
+	font-family: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, monospace;
+	font-size: 0.9em;
+}
+
+#zotero-explanation-content .katex {
+	font-size: 1.05em;
+	color: #e8eaf6;
+}
+
+#zotero-explanation-content .katex-display {
+	margin: 0.75em 0;
+	padding: 0.5em 0;
+	overflow-x: auto;
+}

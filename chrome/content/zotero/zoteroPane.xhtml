@@ -902,7 +902,7 @@
 					class="zotero-tb-button"
 					tabindex="-1"
 					tooltiptext="Explain selection with AI"
-					oncommand="Zotero_Screenshot_Explainer.startCapture()"/>
+					oncommand="try { (window.Zotero_Screenshot_Explainer || Zotero_Screenshot_Explainer).startCapture(); } catch (e) { Zotero.logError(e); }"/>
 			<div xmlns="http://www.w3.org/1999/xhtml" class="zotero-tb-separator"></div>
 
 			<toolbarbutton tabindex="-1" id="zotero-tb-sync-error" hidden="true" style="-moz-user-focus: normal;" />

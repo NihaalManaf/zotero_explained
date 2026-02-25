@@ -317,16 +317,13 @@ var Zotero_Screenshot_Explainer = {
 		let content = doc.createElementNS('http://www.w3.org/1999/xhtml', 'div');
 		content.id = 'zotero-explanation-content';
 		Object.assign(content.style, {
-			padding: '14px 16px',
+			padding: '16px 18px',
 			overflowY: 'auto',
 			flex: '1 1 0',
 			minHeight: '0',
 			height: '280px',
 			whiteSpace: 'pre-wrap',
-			lineHeight: '1.65',
 			wordBreak: 'break-word',
-			color: '#cdd3f0',
-			fontSize: '13.5px',
 		});
 		panel.appendChild(content);
 
@@ -454,7 +451,7 @@ var Zotero_Screenshot_Explainer = {
 		container.style.whiteSpace = 'normal';
 		this._renderMathInElement(container);
 		container.scrollTop = container.scrollHeight;
-	}
+	},
 
 	_markdownToHtml(text) {
 		let out = [];
@@ -501,7 +498,7 @@ var Zotero_Screenshot_Explainer = {
 		}
 		flushList();
 		return out.join('');
-	}
+	},
 
 	_renderMathInElement(container) {
 		let doc = container.ownerDocument;
@@ -518,7 +515,7 @@ var Zotero_Screenshot_Explainer = {
 			return;
 		}
 		this._runKaTeX(container);
-	}
+	},
 
 	_runKaTeX(container) {
 		let win = container.ownerDocument.defaultView;
@@ -876,3 +873,8 @@ var Zotero_Screenshot_Explainer = {
 		setTimeout(() => toast.remove(), 5000);
 	},
 };
+
+// Ensure the toolbar button's oncommand can find us (XUL may use a different scope)
+if (typeof window !== 'undefined') {
+	window.Zotero_Screenshot_Explainer = Zotero_Screenshot_Explainer;
+}
