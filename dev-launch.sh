@@ -27,6 +27,7 @@ unzip -q "$DEV_APP/Contents/Resources/app/omni.ja"
 echo "Injecting files ..."
 cp "$REPO/chrome/content/zotero/screenshotExplainer.js"                 chrome/content/zotero/
 cp "$REPO/chrome/content/zotero/screenshotExplainer.css"                chrome/content/zotero/
+cp -r "$REPO/chrome/content/zotero/katex"                               chrome/content/zotero/
 cp "$REPO/chrome/content/zotero/zoteroPane.xhtml"                       chrome/content/zotero/
 cp "$REPO/chrome/content/zotero/xpcom/preferencePanes.js"               chrome/content/zotero/xpcom/
 cp "$REPO/chrome/content/zotero/preferences/preferences_apikeys.xhtml"  chrome/content/zotero/preferences/

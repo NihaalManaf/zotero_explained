@@ -75,6 +75,11 @@
 }
 
 /* Math */
+#zotero-explanation-content .zotero-explain-displaymath {
+	margin: 0.75em 0;
+	overflow-x: auto;
+}
+
 #zotero-explanation-content .zotero-explain-math-err {
 	color: #ff8a80;
 	font-family: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, monospace;

@@ -467,6 +467,20 @@ var Zotero_Screenshot_Explainer = {
 		while (i < lines.length) {
 			let line = lines[i];
 			let trimmed = line.trim();
+			// Display math block \[ ... \] (may span multiple lines)
+			if (trimmed === '\\[') {
+				flushList();
+				let mathLines = [];
+				i++;
+				while (i < lines.length && lines[i].trim() !== '\\]') {
+					mathLines.push(lines[i]);
+					i++;
+				}
+				if (i < lines.length) i++; // skip "\]"
+				let mathContent = mathLines.join('\n').trim();
+				out.push('<div class="zotero-explain-displaymath">' + escape(mathContent) + '</div>');
+				continue;
+			}
 			if (/^###\s/.test(trimmed)) {
 				flushList();
 				out.push('<h3 class="zotero-explain-h3">' + escape(trimmed.slice(3).trim()) + '</h3>');
@@ -503,13 +517,14 @@ var Zotero_Screenshot_Explainer = {
 	_renderMathInElement(container) {
 		let doc = container.ownerDocument;
 		if (!doc.defaultView) return;
-		if (!doc.defaultView.KaTeX) {
+		let win = doc.defaultView;
+		if (!win.katex) {
 			let link = doc.createElementNS('http://www.w3.org/1999/xhtml', 'link');
 			link.rel = 'stylesheet';
-			link.href = 'https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css';
+			link.href = 'chrome://zotero/content/katex/katex.min.css';
 			(doc.head || doc.documentElement).appendChild(link);
 			let script = doc.createElementNS('http://www.w3.org/1999/xhtml', 'script');
-			script.src = 'https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js';
+			script.src = 'chrome://zotero/content/katex/katex.min.js';
 			script.onload = () => this._runKaTeX(container);
 			(doc.head || doc.documentElement).appendChild(script);
 			return;
@@ -519,29 +534,39 @@ var Zotero_Screenshot_Explainer = {
 
 	_runKaTeX(container) {
 		let win = container.ownerDocument.defaultView;
-		if (!win.KaTeX) return;
+		if (!win.katex) return;
+		function escapeHtml(s) {
+			return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+		}
+		// Render display-math divs (from multi-line \[ ... \] blocks)
+		let displayDivs = container.querySelectorAll('.zotero-explain-displaymath');
+		for (let div of displayDivs) {
+			let math = div.textContent.trim();
+			try {
+				div.innerHTML = win.katex.renderToString(math, { displayMode: true, throwOnError: false });
+			}
+			catch (e) {
+				div.innerHTML = '<span class="zotero-explain-math-err">' + escapeHtml(math) + '</span>';
+			}
+		}
+		// Replace any remaining \[ ... \] and \( ... \) in the HTML (single-line display, inline)
 		let text = container.innerHTML;
-		// Display math \[ ... \]
 		text = text.replace(/\\\[([\s\S]*?)\\\]/g, (_, math) => {
 			try {
-				return win.KaTeX.renderToString(math.trim(), { displayMode: true, throwOnError: false });
+				return win.katex.renderToString(math.trim(), { displayMode: true, throwOnError: false });
 			}
 			catch (e) {
 				return '<span class="zotero-explain-math-err">' + escapeHtml('\\[' + math + '\\]') + '</span>';
 			}
 		});
-		// Inline math \( ... \)
 		text = text.replace(/\\\(([\s\S]*?)\\\)/g, (_, math) => {
 			try {
-				return win.KaTeX.renderToString(math.trim(), { displayMode: false, throwOnError: false });
+				return win.katex.renderToString(math.trim(), { displayMode: false, throwOnError: false });
 			}
 			catch (e) {
 				return '<span class="zotero-explain-math-err">' + escapeHtml('\\(' + math + '\\)') + '</span>';
 			}
 		});
-		function escapeHtml(s) {
-			return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-		}
 		container.innerHTML = text;
 	},
 
